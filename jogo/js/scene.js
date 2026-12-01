@@ -7,7 +7,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
-scene.add(new THREE.HemisphereLight(0xffd2a8, 0x6b4a5a, 0.95));
+const hemi = new THREE.HemisphereLight(0xffd2a8, 0x6b4a5a, 0.95); scene.add(hemi);
 const SUN_DIR = new THREE.Vector3(-0.55, 0.16, -0.82).normalize();
 const sun = new THREE.DirectionalLight(0xffb070, 1.0); sun.position.copy(SUN_DIR).multiplyScalar(500); scene.add(sun);
 
@@ -20,11 +20,12 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), new THREE.Mes
 ground.rotation.x = -Math.PI / 2; scene.add(ground);
 
 // Céu em degradê (roxo → rosa → laranja) com sol baixo
+const skyU = { hor: { value: new THREE.Color(0xffa861) }, mid: { value: new THREE.Color(0xc75980) }, top: { value: new THREE.Color(0x291f61) } };
 const sky = new THREE.Group();
 const dome = new THREE.Mesh(new THREE.SphereGeometry(2500, 24, 16), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false,
+  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
   vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: 'varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 hor = vec3(1., .66, .38), mid = vec3(.78, .35, .5), top = vec3(.16, .12, .38);' +
+  fragmentShader: 'uniform vec3 hor, mid, top; varying vec3 vP; void main(){ float h = normalize(vP).y;' +
     ' vec3 c = h < 0. ? hor : (h < .35 ? mix(hor, mid, h / .35) : mix(mid, top, clamp((h - .35) / .5, 0., 1.))); gl_FragColor = vec4(c, 1.); }'
 }));
 dome.frustumCulled = false; sky.add(dome);

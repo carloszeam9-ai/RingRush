@@ -1,5 +1,6 @@
 // ---------- Controle ----------
 let calP = 0, calR = 0, calN = 0;
+let btnGo = false, btnBrake = false;   // botões físicos do ESP (verde acelera, vermelho freia)
 let rawP = 0, rawR = 0, pOff = 0, rOff = 0, usingSensor = false, ws = null;
 const keys = {}; let kp = 0, kr = 0;
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key === 'Enter' && $('panel').style.display !== 'none' && $('admin').style.display === 'none') startGame(); });
@@ -12,9 +13,9 @@ $('btn').onclick = () => {
   $('status').textContent = 'Conectando...';
   ws = new WebSocket('ws://' + ip + ':81');
   ws.onopen = () => { usingSensor = true; $('status').textContent = 'Sensor conectado ✔'; };
-  ws.onclose = () => { usingSensor = false; $('status').textContent = 'Sensor desconectado (teclado ativo)'; };
+  ws.onclose = () => { usingSensor = false; btnGo = btnBrake = false; $('status').textContent = 'Sensor desconectado (teclado ativo)'; };
   ws.onerror = () => { $('status').textContent = 'Erro ao conectar'; };
-  ws.onmessage = e => { const [p, r] = e.data.split(',').map(Number); if (!isNaN(p) && !isNaN(r)) { rawP = p; rawR = r; } };
+  ws.onmessage = e => { const [p, r, go, br] = e.data.split(',').map(Number); btnGo = go === 1; btnBrake = br === 1; if (!isNaN(p) && !isNaN(r)) { rawP = p; rawR = r; if (typeof diagSample === 'function') diagSample(p, r); } };
 };
 
 // Lembra as opções do sensor (trocar/inverter eixos) entre sessões
@@ -28,3 +29,6 @@ for (const id of ['swapPR', 'invP', 'invR']) {
 addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'c' && document.activeElement.tagName !== 'INPUT') { pOff = rawP; rOff = rawR; beep(660, .08); }
 });
+
+// Espaço = frear: impede que a página role
+addEventListener('keydown', e => { if (e.key === ' ' && !['INPUT', 'BUTTON'].includes(document.activeElement.tagName)) e.preventDefault(); });

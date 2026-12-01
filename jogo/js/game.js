@@ -1,27 +1,28 @@
 // ---------- Estado do jogo ----------
 let ringCount = 0, state = 'menu', score = 0, combo = 1, lastRingT = -99, timeLeft = ROUND_TIME, countdown = 0, deadT = 0, clockT = 0;
-let heading = 0, pitch = 0, roll = 0, playerName = '';
+let heading = 0, pitch = 0, roll = 0, playerName = '', speed = SPEED;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-function resetPlane() { const p = plane.position; p.set(Math.round((p.x - CELL / 2) / CELL) * CELL + CELL / 2, SPAWN_Y, Math.round((p.z - CELL / 2) / CELL) * CELL + CELL / 2); heading = Math.round(heading / (Math.PI / 2)) * Math.PI / 2; pitch = roll = 0; plane.rotation.set(0, heading, 0); }
+function resetPlane() { const p = plane.position; speed = SPEED;
+  if (MAP.id !== 'city') { p.y = MAP.heightAt(p.x, p.z) + 110; pitch = roll = 0; plane.rotation.set(0, heading, 0); return; } p.set(Math.round((p.x - CELL / 2) / CELL) * CELL + CELL / 2, SPAWN_Y, Math.round((p.z - CELL / 2) / CELL) * CELL + CELL / 2); heading = Math.round(heading / (Math.PI / 2)) * Math.PI / 2; pitch = roll = 0; plane.rotation.set(0, heading, 0); }
 function startGame() {
   playerName = $('name').value.trim() || 'Piloto';
-  state = 'count'; countdown = 3.99; score = 0; ringCount = 0; combo = 1; timeLeft = ROUND_TIME; collected.clear();
-  plane.position.set(CELL / 2, SPAWN_Y, CELL / 2); heading = 0; pitch = roll = 0; clearChunks(); updateChunks(true);
+  state = 'count'; countdown = 3.99; speed = SPEED; score = 0; ringCount = 0; combo = 1; timeLeft = ROUND_TIME; collected.clear();
+  plane.position.set(...MAP.spawn()); heading = 0; pitch = roll = 0; clearChunks(); updateChunks(true);
   $('panel').style.display = 'none'; beep(440, .1);
 }
 function endGame() {
   state = 'over'; $('msg').textContent = '';
-  const e = { id: Date.now(), name: playerName, score, date: new Date().toLocaleString('pt-BR') };
+  const e = { id: Date.now(), name: playerName, score, map: MAP.id, date: new Date().toLocaleString('pt-BR') };
   rank.push(e); rank.sort((a, b) => b.score - a.score); rank = rank.slice(0, 300); saveRank();
-  $('result').textContent = `${playerName}: ${score} pts, ${rank.findIndex(x => x.id === e.id) + 1}º lugar!`;
+  $('result').textContent = `${playerName}: ${score} pts, ${mapRank().findIndex(x => x.id === e.id) + 1}º lugar!`;
   $('name').value = ''; renderRank(e.id); $('panel').style.display = 'block'; beep(330, .4);
 }
 $('go').onclick = startGame;
 
 // ---------- Loop ----------
 const clock = new THREE.Clock(), camPos = new THREE.Vector3(), local = new THREE.Vector3();
-plane.position.set(0, 300, 0); updateChunks(true); renderRank();
+plane.position.set(0, MAP.demoY({ x: 0, z: 0 }), 0); updateChunks(true); renderRank();
 
 function loop() {
   requestAnimationFrame(loop);
@@ -45,19 +46,27 @@ function loop() {
   }
   const moving = state === 'play' || state === 'menu' || state === 'over';
   if (moving) {
-    pitch += (clamp(tp, -55, 55) * Math.PI / 180 - pitch) * 6 * dt;
-    roll += (clamp(tr, -75, 75) * Math.PI / 180 - roll) * 6 * dt;
-    heading -= Math.sin(roll) * 1.3 * dt;
+    const k = 1 - Math.exp(-SMOOTH * dt);
+    pitch += (clamp(tp, -55, 55) * Math.PI / 180 - pitch) * k;
+    roll += (clamp(tr, -75, 75) * Math.PI / 180 - roll) * k;
+    heading -= Math.sin(roll) * TURN_RATE * dt;
     plane.rotation.set(pitch, heading, -roll);
-    plane.translateZ(-SPEED * dt);
-    const ceil = state === 'play' ? CEIL : 450; if (p.y > ceil) p.y = ceil;
-    if (state !== 'play' && p.y < 300) p.y = 300;
+    const go = btnGo || keys['shift'], br = btnBrake || keys[' '];
+    if (state === 'play') {
+      if (go) speed += ACCEL * dt;
+      if (br) speed -= BRAKE * dt;
+      if (!go && !br) speed += Math.sign(SPEED - speed) * Math.min(Math.abs(SPEED - speed), SPEED_RETURN * dt);
+      speed = clamp(speed, SPEED_MIN, SPEED_MAX);
+    } else speed = SPEED;
+    plane.translateZ(-speed * dt);
+    const ceil = state === 'play' ? MAP.ceil(p) : MAP.demoY(p) + 40; if (p.y > ceil) p.y = ceil;
+    if (state !== 'play') p.y = Math.max(p.y, MAP.demoY(p));
   }
   updateChunks();
 
   if (state === 'play') {
     timeLeft -= dt; if (timeLeft <= 0) { timeLeft = 0; endGame(); }
-    let crash = p.y < 1.5;
+    let crash = p.y < MAP.heightAt(p.x, p.z) + 1.5;
     const cx = Math.round(p.x / CH), cz = Math.round(p.z / CH);
     for (let dx = -1; dx <= 1 && !crash; dx++) for (let dz = -1; dz <= 1 && !crash; dz++) {
       const c = chunks.get((cx + dx) + ',' + (cz + dz)); if (!c) continue;
@@ -78,11 +87,12 @@ function loop() {
 
   $('score').textContent = score;
   const cb = clockT - lastRingT < 6 ? combo : 1; $('combo').textContent = 'x' + cb; $('combo').className = cb > 1 ? 'on' : ''; $('rings').textContent = ringCount;
-  $('time').textContent = Math.ceil(timeLeft); $('alt').textContent = Math.round(p.y);
+  $('time').textContent = Math.ceil(timeLeft); $('alt').textContent = Math.round(p.y); $('spd').textContent = Math.round(speed * 3.6);
   ground.position.set(Math.round(p.x / CELL) * CELL, 0, Math.round(p.z / CELL) * CELL);
 
   camPos.set(0, 2.8, 9.5).applyQuaternion(plane.quaternion).add(p);
-  camera.position.lerp(camPos, 6 * dt); camera.up.set(0, 1, 0); camera.lookAt(p.x, p.y + 1, p.z);
+  camera.position.lerp(camPos, 1 - Math.exp(-CAM_FOLLOW * dt)); camera.up.set(0, 1, 0); camera.lookAt(p.x, p.y + 1, p.z);
+  camera.fov += (70 + (speed - SPEED) * .35 - camera.fov) * (1 - Math.exp(-6 * dt)); camera.updateProjectionMatrix();   // sensação de velocidade
   sky.position.copy(camera.position); pyr.position.set(p.x, 0, p.z);
   for (const fn of model.userData.anims) fn(clockT, roll);
   renderer.render(scene, camera);

@@ -12,6 +12,7 @@
   <div><small>TEMPO</small><b id="time">90</b></div>
   <div><small>ANÉIS</small><b id="rings">0</b></div>
   <div><small>COMBO</small><b id="combo">x1</b></div>
+  <div><small>KM/H</small><b id="spd">198</b></div>
   <div><small>ALT</small><b id="alt">0</b></div>
 </div>
 <div id="conn" class="box">
@@ -28,10 +29,17 @@
   <div id="result">Atravesse os anéis e desvie dos prédios!</div>
   <div id="prev3d"></div>
   <div id="sel"><button id="pp">◀</button><b id="pname"></b><button id="pn">▶</button></div>
+  <div id="msel"><button id="mp">◀</button><b id="mname"></b><button id="mn">▶</button></div>
   <input id="name" maxlength="14" placeholder="Seu nome" autocomplete="off">
   <button id="go">Jogar</button>
   <table id="rank"></table>
   <div class="small">Ranking salvo neste navegador.</div>
+</div>
+
+<div id="diag" class="box" style="display:none; top:auto; bottom:12px; left:12px; font:12px/1.5 monospace;">
+  <div id="diagTxt" style="white-space:pre"></div>
+  <canvas id="diagG" width="240" height="70"></canvas>
+  <div>amarelo = pitch, azul = roll (F3 fecha)</div>
 </div>
 
 <div id="admin" style="display:none">
@@ -58,9 +66,11 @@
 <script src="js/scene.js"></script>
 <script src="js/planes.js"></script>
 <script src="js/city.js"></script>
+<script src="js/maps.js"></script>
 <script src="js/rank.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/input.js"></script>
+<script src="js/diag.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

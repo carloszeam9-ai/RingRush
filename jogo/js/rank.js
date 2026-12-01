@@ -4,9 +4,10 @@ let adminOn = false;
 
 function saveRank() { try { localStorage.setItem('rank', JSON.stringify(rank)); } catch (e) {} }
 
+const mapRank = () => rank.filter(e => (e.map || 'city') === MAP.id);   // cada mapa tem o seu ranking
 function renderRank(hi) {
-  const t = $('rank'); t.innerHTML = '';
-  rank.slice(0, 10).forEach((e, i) => {
+  const t = $('rank'); t.innerHTML = ''; t.createCaption().textContent = 'Ranking: ' + MAP.name;
+  mapRank().slice(0, 10).forEach((e, i) => {
     const tr = t.insertRow(); if (e.id === hi) tr.className = 'me';
     tr.insertCell().textContent = (i + 1) + 'º'; tr.insertCell().textContent = e.name; tr.insertCell().textContent = e.score;
     if (adminOn) {   // no modo admin, ✕ remove só esta linha
@@ -14,11 +15,11 @@ function renderRank(hi) {
       c.onclick = () => { rank = rank.filter(x => x.id !== e.id); saveRank(); renderRank(hi); };
     }
   });
-  if (!rank.length) t.insertRow().insertCell().textContent = 'Ninguém jogou ainda. Seja o primeiro!';
+  if (!mapRank().length) t.insertRow().insertCell().textContent = 'Ninguém jogou ainda. Seja o primeiro!';
 }
 
 function exportCsv() {
-  const csv = 'posicao,nome,pontos,data\n' + rank.map((e, i) => `${i + 1},"${e.name.replace(/"/g, '')}",${e.score},"${e.date}"`).join('\n');
+  const csv = 'posicao,nome,pontos,mapa,data\n' + rank.map((e, i) => `${i + 1},"${e.name.replace(/"/g, '')}",${e.score},${e.map || 'city'},"${e.date}"`).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'ranking.csv'; a.click();
 }
 

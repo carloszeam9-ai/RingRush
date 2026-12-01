@@ -51,7 +51,7 @@ function buildMesh(list, mat) {
   return new THREE.Mesh(geo, mat);
 }
 
-function makeChunk(cx, cz) {
+function cityChunk(cx, cz) {
   const r = rng((cx * 73856093) ^ (cz * 19349663)), g = new THREE.Group(), boxes = [], empties = [], rings = [], meshes = [];
   const ox = cx * CH - CH / 2, oz = cz * CH - CH / 2;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -82,7 +82,7 @@ function updateChunks(force) {
   lastCx = cx; lastCz = cz;
   for (let dx = -R; dx <= R; dx++) for (let dz = -R; dz <= R; dz++) {
     const k = (cx + dx) + ',' + (cz + dz);
-    if (!chunks.has(k)) chunks.set(k, makeChunk(cx + dx, cz + dz));
+    if (!chunks.has(k)) chunks.set(k, MAP.chunk(cx + dx, cz + dz));
   }
   for (const [k, c] of chunks) if (Math.abs(c.cx - cx) > R || Math.abs(c.cz - cz) > R) { dropChunk(c); chunks.delete(k); }
 }

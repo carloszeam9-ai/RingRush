@@ -13,8 +13,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #87ceeb; fon
   #name { font-size: 20px; padding: 8px 12px; width: 60%; border-radius: 8px; border: 0; text-align: center; }
   #go { font-size: 20px; padding: 9px 22px; border-radius: 8px; border: 0; background: #ffd400; font-weight: 700; cursor: pointer; }
   #prev3d canvas { width: 100%; height: auto; border-radius: 10px; background: linear-gradient(#2b2160, #e08a55); }
-  #sel { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0 12px; font-size: 20px; }
-  #sel button { font-size: 20px; padding: 4px 14px; border-radius: 8px; border: 0; background: #ffd400; cursor: pointer; } #pname { min-width: 250px; }
+  #sel, #msel { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0 12px; font-size: 20px; }
+  #sel button, #msel button { font-size: 20px; padding: 4px 14px; border-radius: 8px; border: 0; background: #ffd400; cursor: pointer; } #pname, #mname { min-width: 250px; }
   table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 18px; }
   td { padding: 4px 8px; text-align: left; } td:first-child { width: 40px; } td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
   tr.me { background: rgba(255,212,0,.3); font-weight: 700; }
@@ -30,3 +30,4 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #87ceeb; fon
 #admin button:disabled { opacity: .35; cursor: not-allowed; }
 #adminMsg, #pinMsg { min-height: 20px; font-size: 14px; color: #ffd400; }
 td.del { width: 30px; text-align: center !important; color: #ff6b6b; cursor: pointer; }
+caption { font-size: 14px; opacity: .8; margin-bottom: 4px; }

@@ -8,7 +8,7 @@ Feito para ser jogado por muita gente em eventos.
 ```
 MPU6050 → ESP8266 (WiFi, WebSocket) → página do jogo no navegador (three.js)
 ```
-O ESP lê a inclinação 50x por segundo e envia ao navegador. O jogo roda inteiro no navegador.
+O ESP lê a inclinação 100x por segundo e envia ao navegador. O jogo roda inteiro no navegador.
 
 ## O que você precisa
 - NodeMCU (ESP8266) e sensor MPU6050 (GY-521)
@@ -34,6 +34,7 @@ Sem o sensor, dá para jogar com as setas ou WASD.
 ## Controles
 - Inclinar para os lados: rola e curva. Inclinar para frente ou para trás: desce ou sobe.
 - **C**: zera o ponto neutro do sensor.
+- **F3**: painel de diagnóstico (FPS, leituras por segundo e gráfico do sensor).
 - Setas ◀ ▶ na tela inicial: escolhe entre 12 aviões.
 - Se os eixos estiverem errados, use **trocar eixos**, **inverter pitch** e **inverter roll** no canto da tela.
 
@@ -53,6 +54,17 @@ RingRush/
     ├── css/style.css
     └── js/                     config, scene, planes, city, rank, audio, input, game
 ```
+
+## Botões de velocidade
+Botão verde (acelerar): um fio no **D5**, o outro no **GND**. Botão vermelho (frear): um fio no **D6**, o outro no **GND**.
+A polaridade não importa. No teclado: **Shift** acelera e **Espaço** freia. Ajustes em `jogo/js/config.js` (`SPEED_MIN`, `SPEED_MAX`, `ACCEL`, `BRAKE`, `SPEED_RETURN`).
+
+## Mapas
+Cidade ao Pôr do Sol, Montanhas e Lua (cada mapa tem o seu ranking). Na tela inicial: ◀ ▶ trocam o mapa (ou ↑ ↓ no teclado).
+
+## Versão do evento (sem seleção de avião)
+Em `jogo/js/config.js`, troque `PLANE_SELECT` para `false` e escolha o avião em `FIXED_PLANE`.
+A sensibilidade do controle também fica ali (`GAIN`, `SMOOTH`, `TURN_RATE`, `DEADZONE`).
 
 ## Observação sobre GitHub Pages
 O navegador bloqueia a conexão do sensor (`ws://`) em páginas `https://`. Para jogar com o sensor,
