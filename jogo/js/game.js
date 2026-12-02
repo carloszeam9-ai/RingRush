@@ -27,6 +27,7 @@ plane.position.set(0, MAP.demoY({ x: 0, z: 0 }), 0); updateChunks(true); renderR
 function loop() {
   requestAnimationFrame(loop);
   const dt = Math.min(clock.getDelta(), 0.05); clockT += dt;
+  for (const c of chunks.values()) if (c.anim) c.anim(clockT);   // asteroides girando
   const p = plane.position;
   let tp = 0, tr = 0;
   if (state === 'menu' || state === 'over') { tr = 18; }      // modo demonstração: voa em círculos
@@ -71,6 +72,7 @@ function loop() {
     for (let dx = -1; dx <= 1 && !crash; dx++) for (let dz = -1; dz <= 1 && !crash; dz++) {
       const c = chunks.get((cx + dx) + ',' + (cz + dz)); if (!c) continue;
       for (const b of c.boxes) if (Math.abs(p.x - b.x) < b.hw + 1 && Math.abs(p.z - b.z) < b.hd + 1 && p.y < b.h + 1) { crash = true; break; }
+      if (!crash && c.hit && c.hit(p)) crash = true;                 // árvores, castelos e asteroides
       for (let k = c.rings.length - 1; k >= 0; k--) {
         const rg = c.rings[k]; local.copy(p); rg.worldToLocal(local);
         if (Math.abs(local.z) < 4 && Math.hypot(local.x, local.y) < 10) {

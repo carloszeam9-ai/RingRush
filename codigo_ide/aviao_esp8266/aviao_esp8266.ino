@@ -12,7 +12,7 @@
 #include <WebSocketsServer.h>
 #include <Wire.h>
 
-#include "secrets.h"   // WIFI_SSID e WIFI_PASS ficam nesse arquivo (que NÃO vai para o GitHub)
+#include "secretsK.h"   // WIFI_SSID e WIFI_PASS ficam nesse arquivo (que NÃO vai para o GitHub)
 
 const uint8_t MPU_ADDR = 0x68;
 const int SDA_PIN = 4;  // D2
